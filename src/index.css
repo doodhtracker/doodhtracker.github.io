@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Doodh Tracker — design tokens
+   Material 3 / HIG ke buniyadi usool:
+   • 4dp grid, 8dp rhythm
+   • ek hi primary (amber), baaki sab surface tones
+   • text 3 levels, har level ka contrast 4.5:1 se zyada
+   • har tap target kam se kam 48px
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces — gehri se upar tak */
+  --color-surface: #04211a;
+  --color-card: #0a3227;
+  --color-card-2: #0f4335;
+  --color-line: #1a5a46;
+  --color-line-2: #26765c;
+
+  /* Text */
+  --color-ink: #f0fdf7;
+  --color-ink-2: #b6ddcd;
+  --color-ink-3: #8fb9a9;
+
+  /* Brand */
+  --color-brand: #f7b731;
+  --color-brand-ink: #241705;
+  --color-brand-soft: #3a2a0c;
+
+  /* Semantic */
+  --color-good: #5ee6a0;
+  --color-good-soft: #07301f;
+  --color-bad: #ff8fa3;
+  --color-bad-soft: #3a1119;
+  --color-cool: #7cc6ff;
+  --color-cool-soft: #0a2436;
+
+  /* Type scale — 4 steps, kaafi hai */
+  --text-xs: 0.8125rem;  /* 13 — labels */
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;  /* 15 — body */
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem; /* 17 — body bada */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;    /* 20 — card title */
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.5rem;     /* 24 — screen title */
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.875rem;  /* 30 — numbers */
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.375rem;  /* 38 — hero number */
+  --text-3xl--line-height: 1.05;
+
+  --radius-card: 1rem;
+  --radius-ctl: 0.75rem;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* ─── Reusable surfaces ─── */
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.card-2 {
+  background: var(--color-card-2);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-ctl);
+}
+
+/* ─── Controls — sab ka tap area 48px se kam nahi ─── */
+.ctl {
+  min-height: 48px;
+  min-width: 0;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--color-line-2);
+  background: var(--color-card-2);
+  color: var(--color-ink);
+  padding: 0 0.875rem;
+  font-size: var(--text-base);
+  width: 100%;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.ctl::placeholder {
+  color: var(--color-ink-3);
+}
+.ctl:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(247 183 49 / 0.18);
+}
+
+/* iOS par date/number input ka default look hatao */
+.ctl[type="date"],
+.ctl[type="number"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Date input chhote column me bhi poora dikhe */
+.ctl[type="date"] {
+  font-size: var(--text-sm);
+  padding: 0 0.5rem;
+}
+
+/* Number ke spinner hatao — mobile par galti se value badal jati hai */
+.ctl[type="number"]::-webkit-outer-spin-button,
+.ctl[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ctl[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.btn {
+  min-height: 48px;
+  border-radius: var(--radius-ctl);
+  font-weight: 700;
+  font-size: var(--text-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  transition: filter 0.15s, background-color 0.15s;
+  width: 100%;
+}
+.btn:active {
+  filter: brightness(0.92);
+}
+.btn-primary {
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+}
+.btn-secondary {
+  background: var(--color-card-2);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-2);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink-2);
+}
+.btn-danger {
+  background: var(--color-bad-soft);
+  color: var(--color-bad);
+  border: 1px solid #5c1f2b;
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+
+/* Icon-only button — 44px hit area */
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: var(--color-ink-2);
+  transition: background-color 0.15s, color 0.15s;
+}
+.icon-btn:active {
+  background: var(--color-card-2);
+}
+
+/* ─── Focus ring — keyboard users ke liye ─── */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* ─── Scroll ─── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ─── Naya-version banner (phone par bottom nav ke upar) ─── */
+#dt-update-banner {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+@media (max-width: 767px) {
+  #dt-update-banner {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ─── Motion respect ─── */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
