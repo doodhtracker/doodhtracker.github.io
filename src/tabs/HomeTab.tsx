@@ -1,0 +1,137 @@
+import { useStore, useEntries, useRates, todayStr, dayTotal, sessionTotal, fmtDate, fmtMonth, monthStr, monthTotal, monthPaisa, last7Days, entryAmount } from '../store'
+import { Sunrise, Sunset, Plus, TrendingUp, Trash2, Wallet } from 'lucide-react'
+import { useT } from '../i18n'
+import { Card, SectionTitle, Row, Btn, EmptyState } from '../components/ui'
+
+export default function HomeTab() {
+  const entries = useEntries()
+  const rates = useRates()
+  const setActiveTab = useStore((s) => s.setActiveTab)
+  const removeEntry = useStore((s) => s.removeEntry)
+  const t = useT()
+
+  const today = todayStr()
+  const tTotal = dayTotal(entries, today)
+  const morning = sessionTotal(entries, today, 'morning')
+  const evening = sessionTotal(entries, today, 'evening')
+  const week = last7Days()
+  const weekTotal = week.reduce((s, d) => s + dayTotal(entries, d), 0)
+  const todayEntries = entries.filter((e) => e.date === today)
+  const mStr = monthStr()
+  const mTotal = monthTotal(entries, mStr)
+  const mPaisa = monthPaisa(entries, mStr, rates)
+  const hasRate = rates.gaay > 0 || rates.bhains > 0
+
+  return (
+    <div className="space-y-4">
+      {/* Aaj ka doodh — hero */}
+      <Card>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-3">{t('home.today')}</p>
+            <p className="text-base font-bold text-ink-2">{fmtDate(today)}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-3xl font-extrabold tabular-nums text-brand">
+              {tTotal.toFixed(1)}
+              <span className="ml-1 text-base font-bold text-ink-2">L</span>
+            </p>
+            <p className="text-xs text-ink-3">{t('home.litreToday')}</p>
+          </div>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="card-2 flex items-center gap-2 p-3">
+            <Sunrise size={18} className="text-brand" />
+            <div>
+              <p className="text-xs font-semibold text-ink-2">{t('home.morning')}</p>
+              <p className="text-base font-extrabold tabular-nums text-ink">{morning.toFixed(1)} L</p>
+            </div>
+          </div>
+          <div className="card-2 flex items-center gap-2 p-3">
+            <Sunset size={18} className="text-cool" />
+            <div>
+              <p className="text-xs font-semibold text-ink-2">{t('home.evening')}</p>
+              <p className="text-base font-extrabold tabular-nums text-ink">{evening.toFixed(1)} L</p>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Is mahine ka hisaab */}
+      <Card>
+        <div className="mb-3 flex items-center gap-2">
+          <Wallet size={18} className="text-brand" />
+          <h2 className="text-base font-extrabold text-ink">
+            {fmtMonth(mStr)} {t('home.monthSuffix')}
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="card-2 p-3 text-center">
+            <p className="text-xs text-ink-2">{t('home.totalMilk')}</p>
+            <p className="text-xl font-extrabold tabular-nums text-ink">{mTotal.toFixed(1)} L</p>
+          </div>
+          <div className="card-2 p-3 text-center">
+            <p className="text-xs text-ink-2">{t('home.totalMoney')}</p>
+            <p className="text-xl font-extrabold tabular-nums text-good">₹{mPaisa.toFixed(0)}</p>
+          </div>
+        </div>
+        {hasRate ? (
+          <p className="mt-2 text-center text-xs text-ink-3">
+            {t('home.rate')}: ₹{rates.gaay}/L · ₹{rates.bhains}/L
+          </p>
+        ) : (
+          <button onClick={() => setActiveTab('settings')} className="mt-2 w-full text-center text-xs font-bold text-brand underline">
+            {t('home.setRateFirst')}
+          </button>
+        )}
+      </Card>
+
+      {/* Pichhle 7 din */}
+      <div className="card flex items-center gap-3 p-3">
+        <div className="rounded-xl bg-card-2 p-2">
+          <TrendingUp size={18} className="text-good" />
+        </div>
+        <div>
+          <p className="text-xs text-ink-2">{t('home.last7')}</p>
+          <p className="text-base font-extrabold tabular-nums text-ink">
+            {weekTotal.toFixed(1)} {t('home.litreTotal')}
+          </p>
+        </div>
+      </div>
+
+      <Btn onClick={() => setActiveTab('entry')}>
+        <Plus size={20} /> {t('home.newEntry')}
+      </Btn>
+
+      <div>
+        <SectionTitle>{t('home.todayEntries')}</SectionTitle>
+        {todayEntries.length === 0 ? (
+          <EmptyState icon={<Sunrise size={26} />} title={t('home.noEntryToday')} hint={t('home.goEntryFirst')} />
+        ) : (
+          <div className="space-y-2">
+            {todayEntries.map((e) => (
+              <Row
+                key={e.id}
+                icon={e.session === 'morning' ? <Sunrise size={18} className="text-brand" /> : <Sunset size={18} className="text-cool" />}
+                title={`${e.animalType === 'gaay' ? t('common.gaay') : t('common.bhains')}${e.animalName ? ' · ' + e.animalName : ''}`}
+                sub={e.session === 'morning' ? t('home.morning') : t('home.evening')}
+                value={`${e.liters.toFixed(1)} L`}
+                subValue={hasRate || (e.fat || 0) > 0 ? `₹${entryAmount(e, rates).toFixed(0)}` : undefined}
+                actions={
+                  <button
+                    onClick={() => removeEntry(e.id)}
+                    aria-label={t('entry.delete')}
+                    className="icon-btn text-bad"
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
