@@ -60,6 +60,12 @@ interface StoreState {
   activeTab: Tab
   setActiveTab: (t: Tab) => void
 
+  // Home se "us din ka hisaab kholo" — Entry tab usi tareekh par khulta hai
+  jumpDate: string | null
+  jumpEditId: number | null
+  openDay: (date: string, editId?: number | null) => void
+  clearJump: () => void
+
   lang: Lang
   setLang: (l: Lang) => void
 
@@ -305,6 +311,11 @@ export const useStore = create<StoreState>()(
         }
       },
       setActiveTab: (t) => set({ activeTab: t }),
+
+      jumpDate: null,
+      jumpEditId: null,
+      openDay: (date, editId = null) => set({ jumpDate: date, jumpEditId: editId, activeTab: 'entry' }),
+      clearJump: () => set({ jumpDate: null, jumpEditId: null }),
       setLang: (l) => set({ lang: l }),
 
       setRates: (gaay, bhains, gaayFat, bhainsFat) => {
