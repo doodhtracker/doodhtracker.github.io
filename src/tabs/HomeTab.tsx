@@ -1,5 +1,5 @@
 import { useStore, useEntries, useRates, todayStr, dayTotal, sessionTotal, fmtDate, fmtMonth, monthStr, monthTotal, monthPaisa, last7Days, entryAmount } from '../store'
-import { Sunrise, Sunset, Plus, TrendingUp, Trash2, Wallet } from 'lucide-react'
+import { Sunrise, Sunset, Plus, TrendingUp, Trash2, Wallet, Pencil, CalendarDays, ChevronRight } from 'lucide-react'
 import { useT } from '../i18n'
 import { Card, SectionTitle, Row, Btn, EmptyState } from '../components/ui'
 
@@ -8,6 +8,7 @@ export default function HomeTab() {
   const rates = useRates()
   const setActiveTab = useStore((s) => s.setActiveTab)
   const removeEntry = useStore((s) => s.removeEntry)
+  const openDay = useStore((s) => s.openDay)
   const t = useT()
 
   const today = todayStr()
@@ -21,6 +22,19 @@ export default function HomeTab() {
   const mTotal = monthTotal(entries, mStr)
   const mPaisa = monthPaisa(entries, mStr, rates)
   const hasRate = rates.gaay > 0 || rates.bhains > 0
+
+  // Pichhle dinon ka hisaab — jin dinon ki entry hai, naye se purane
+  const pastDays = [...new Set(entries.map((e) => e.date))]
+    .filter((d) => d < today)
+    .sort()
+    .reverse()
+    .slice(0, 7)
+    .map((d) => {
+      const dayEntries = entries.filter((e) => e.date === d)
+      const liters = dayTotal(entries, d)
+      const paisa = dayEntries.reduce((sum, e) => sum + entryAmount(e, rates), 0)
+      return { date: d, liters, paisa, count: dayEntries.length }
+    })
 
   return (
     <div className="space-y-4">
@@ -119,18 +133,59 @@ export default function HomeTab() {
                 value={`${e.liters.toFixed(1)} L`}
                 subValue={hasRate || (e.fat || 0) > 0 ? `₹${entryAmount(e, rates).toFixed(0)}` : undefined}
                 actions={
-                  <button
-                    onClick={() => removeEntry(e.id)}
-                    aria-label={t('entry.delete')}
-                    className="icon-btn text-bad"
-                  >
-                    <Trash2 size={17} />
-                  </button>
+                  <>
+                    <button
+                      onClick={() => openDay(today, e.id)}
+                      aria-label={t('entry.edit')}
+                      className="icon-btn text-brand"
+                    >
+                      <Pencil size={17} />
+                    </button>
+                    <button
+                      onClick={() => removeEntry(e.id)}
+                      aria-label={t('entry.delete')}
+                      className="icon-btn text-bad"
+                    >
+                      <Trash2 size={17} />
+                    </button>
+                  </>
                 }
               />
             ))}
           </div>
         )}
+      </div>
+
+      {/* Pichhle dinon ka hisaab — tap karke us din ki entry sudhaarein */}
+      <div>
+        <SectionTitle>{t('home.pastDays')}</SectionTitle>
+        {pastDays.length === 0 ? (
+          <p className="px-1 py-3 text-center text-sm text-ink-3">{t('home.noPastDays')}</p>
+        ) : (
+          <div className="space-y-2">
+            {pastDays.map((d) => (
+              <button
+                key={d.date}
+                onClick={() => openDay(d.date)}
+                className="card-2 flex w-full items-center gap-3 p-3 text-left active:bg-line"
+              >
+                <CalendarDays size={18} className="shrink-0 text-ink-3" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-ink">{fmtDate(d.date)}</p>
+                  <p className="text-xs text-ink-2">
+                    {d.count} {d.count === 1 ? t('home.entryWord') : t('home.entriesWord')}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-extrabold tabular-nums text-brand">{d.liters.toFixed(1)} L</p>
+                  {hasRate ? <p className="text-xs tabular-nums text-good">₹{d.paisa.toFixed(0)}</p> : null}
+                </div>
+                <ChevronRight size={16} className="shrink-0 text-ink-3" />
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-2 px-1 text-xs text-ink-3">{t('home.pastDaysHint')}</p>
       </div>
     </div>
   )

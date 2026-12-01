@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore, useEntries, useRates, todayStr, fmtDate, entryAmount } from '../store'
 import { Check, Trash2, Sunrise, Sunset, Pencil, X, AlertTriangle, IndianRupee } from 'lucide-react'
 import type { AnimalType, MilkEntry } from '../types'
@@ -13,6 +13,11 @@ export default function EntryTab() {
   const rates = useRates()
   const t = useT()
 
+  // Home / pichhle dinon wali list se aaye ho to us tareekh par kholo
+  const jumpDate = useStore((s) => s.jumpDate)
+  const jumpEditId = useStore((s) => s.jumpEditId)
+  const clearJump = useStore((s) => s.clearJump)
+
   const [date, setDate] = useState(todayStr())
   const [session, setSession] = useState<'morning' | 'evening'>('morning')
   const [animalType, setAnimalType] = useState<AnimalType>('gaay')
@@ -25,6 +30,17 @@ export default function EntryTab() {
   // Do baar dabane se do entry na bane
   const busy = useRef(false)
   const topRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!jumpDate) return
+    setDate(jumpDate)
+    if (jumpEditId != null) {
+      const target = entries.find((x) => x.id === jumpEditId)
+      if (target) startEdit(target)
+    }
+    clearJump()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jumpDate, jumpEditId])
 
   const knownAnimals = [...new Set(entries.map((e) => e.animalName).filter(Boolean))] as string[]
 
