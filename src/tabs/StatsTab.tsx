@@ -341,6 +341,11 @@ export default function StatsTab() {
             <CalendarDays size={14} /> {t('stats.lastMonth')}
           </button>
         </div>
+        {fromDate > toDate && (
+          <p className="mt-2 rounded-xl bg-bad-soft px-3 py-2 text-xs font-semibold text-bad">
+            {t('stats.badRange')}
+          </p>
+        )}
       </Card>
 
       {/* Summary */}
