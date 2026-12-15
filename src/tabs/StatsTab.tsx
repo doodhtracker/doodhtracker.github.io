@@ -124,6 +124,12 @@ export default function StatsTab() {
   })
   const gaayTotal = typeTotal(filtered, 'gaay')
   const bhainsTotal = typeTotal(filtered, 'bhains')
+  // Gaay aur bhains ka paisa alag-alag
+  const gaayPaisa = calcPaisa(filtered.filter((e) => e.animalType === 'gaay'), rates)
+  const bhainsPaisa = calcPaisa(filtered.filter((e) => e.animalType === 'bhains'), rates)
+  const allLitres = gaayTotal + bhainsTotal
+  const gaayShare = allLitres > 0 ? (gaayTotal / allLitres) * 100 : 0
+  const bhainsShare = allLitres > 0 ? (bhainsTotal / allLitres) * 100 : 0
   const grandTotal = filtered.reduce((s, e) => s + e.liters, 0)
   const totalPaisa = calcPaisa(filtered, rates)
   // Deduction bhi chuni hui tareekh ke andar ka hi ginte hain
@@ -170,8 +176,8 @@ export default function StatsTab() {
       lines.push(`${t('stats.netPayable')}: ₹${netPayable.toFixed(0)}`)
     }
     lines.push('')
-    lines.push(`${t('common.gaay')}: ${gaayTotal.toFixed(1)} L`)
-    lines.push(`${t('common.bhains')}: ${bhainsTotal.toFixed(1)} L`)
+    lines.push(`${t('common.gaay')}: ${gaayTotal.toFixed(1)} L${showMoney ? ` — ₹${gaayPaisa.toFixed(0)}` : ''}`)
+    lines.push(`${t('common.bhains')}: ${bhainsTotal.toFixed(1)} L${showMoney ? ` — ₹${bhainsPaisa.toFixed(0)}` : ''}`)
     if (animals.length > 0) {
       lines.push('')
       animals.forEach((a) => {
@@ -243,6 +249,8 @@ export default function StatsTab() {
     ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.totalMoney'))}</div><div class="val">₹${totalPaisa.toFixed(0)}</div></div>` : ''}
     ${showMoney && dedTotal > 0 ? `<div class="box"><div class="lbl">${esc(t('stats.deductions'))}</div><div class="val">-₹${dedTotal.toFixed(0)}</div></div>` : ''}
     ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.netPayable'))}</div><div class="val">₹${netPayable.toFixed(0)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.gaay'))} (${gaayTotal.toFixed(1)} L)</div><div class="val">₹${gaayPaisa.toFixed(0)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.bhains'))} (${bhainsTotal.toFixed(1)} L)</div><div class="val">₹${bhainsPaisa.toFixed(0)}</div></div>` : ''}
   </div>
 
   <h2>${esc(t('pdf.dayWise'))}</h2>
@@ -384,16 +392,28 @@ export default function StatsTab() {
         <p className="text-center text-xs text-ink-3">{t('pdf.printHint')}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <div className="card-2 p-3 text-center">
-          <p className="text-xs text-ink-2">{t('common.gaay')}</p>
-          <p className="text-lg font-extrabold tabular-nums text-ink">{gaayTotal.toFixed(1)} L</p>
+      <Card>
+        <h2 className="mb-3 text-sm font-extrabold text-ink">{t('stats.byAnimal')}</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="card-2 p-3 text-center">
+            <p className="text-xs font-bold text-ink-2">{t('common.gaay')}</p>
+            <p className="text-xl font-extrabold tabular-nums text-brand">{gaayTotal.toFixed(1)} L</p>
+            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{gaayPaisa.toFixed(0)}</p>}
+            <p className="mt-0.5 text-xs text-ink-3">{gaayShare.toFixed(0)}%</p>
+          </div>
+          <div className="card-2 p-3 text-center">
+            <p className="text-xs font-bold text-ink-2">{t('common.bhains')}</p>
+            <p className="text-xl font-extrabold tabular-nums text-cool">{bhainsTotal.toFixed(1)} L</p>
+            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{bhainsPaisa.toFixed(0)}</p>}
+            <p className="mt-0.5 text-xs text-ink-3">{bhainsShare.toFixed(0)}%</p>
+          </div>
         </div>
-        <div className="card-2 p-3 text-center">
-          <p className="text-xs text-ink-2">{t('common.bhains')}</p>
-          <p className="text-lg font-extrabold tabular-nums text-ink">{bhainsTotal.toFixed(1)} L</p>
-        </div>
-      </div>
+        {showMoney && (
+          <p className="mt-2 text-center text-xs text-ink-3">
+            {t('stats.bothTotal')}: ₹{(gaayPaisa + bhainsPaisa).toFixed(0)}
+          </p>
+        )}
+      </Card>
 
       <Card>
         <h2 className="mb-3 text-sm font-extrabold text-ink">{t('stats.weekChart')}</h2>
@@ -416,7 +436,7 @@ export default function StatsTab() {
                 key={i}
                 icon={a.type === 'gaay' ? '🐄' : '🐃'}
                 title={a.name}
-                sub={`${a.entries} ${t('stats.entriesWord')}`}
+                sub={`${a.entries} ${a.entries === 1 ? t('home.entryWord') : t('home.entriesWord')}`}
                 value={`${a.totalLiters.toFixed(1)} L`}
                 subValue={
                   rates.gaay > 0 || rates.bhains > 0 || (rates.gaayFat || 0) > 0 || (rates.bhainsFat || 0) > 0
