@@ -18,6 +18,8 @@ export default function HomeTab() {
   const week = last7Days()
   const weekTotal = week.reduce((s, d) => s + dayTotal(entries, d), 0)
   const todayEntries = entries.filter((e) => e.date === today)
+  // Aaj ke rupaye
+  const todayPaisa = todayEntries.reduce((sum, e) => sum + entryAmount(e, rates), 0)
   const mStr = monthStr()
   const mTotal = monthTotal(entries, mStr)
   const mPaisa = monthPaisa(entries, mStr, rates)
@@ -63,6 +65,9 @@ export default function HomeTab() {
               <span className="ml-1 text-base font-bold text-ink-2">L</span>
             </p>
             <p className="text-xs text-ink-3">{t('home.litreToday')}</p>
+            {(rates.gaay > 0 || rates.bhains > 0) && (
+              <p className="mt-1 text-lg font-extrabold tabular-nums text-good">₹{todayPaisa.toFixed(2)}</p>
+            )}
           </div>
         </div>
 
