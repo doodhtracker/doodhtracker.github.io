@@ -36,10 +36,17 @@ export default function HomeTab() {
       return { date: d, liters, paisa, count: dayEntries.length }
     })
 
-  // Hisaab kis din se shuru hua — sabse purani entry ka din
-  const allDates = [...new Set(entries.map((e) => e.date))].sort()
-  const firstDate = allDates[0] || null
-  const dayCount = allDates.length
+  // Har mahine ka hisaab — kis mahine me kis din se shuru kiya
+  const months = [...new Set(entries.map((e) => e.date.slice(0, 7)))]
+    .sort()
+    .reverse()
+    .map((m) => {
+      const monthEntries = entries.filter((e) => e.date.startsWith(m))
+      const dates = [...new Set(monthEntries.map((e) => e.date))].sort()
+      const liters = monthEntries.reduce((sum, e) => sum + e.liters, 0)
+      const paisa = monthEntries.reduce((sum, e) => sum + entryAmount(e, rates), 0)
+      return { month: m, firstDate: dates[0], liters, paisa, days: dates.length }
+    })
 
   return (
     <div className="space-y-4">
@@ -193,25 +200,38 @@ export default function HomeTab() {
         <p className="mt-2 px-1 text-xs text-ink-3">{t('home.pastDaysHint')}</p>
       </div>
 
-      {/* Hisaab kis din se shuru hua */}
-      {firstDate && (
-        <button
-          onClick={() => openDay(firstDate)}
-          className="card flex w-full items-center gap-3 p-4 text-left active:bg-card-2"
-        >
-          <div className="rounded-xl bg-card-2 p-2">
-            <Flag size={18} className="text-brand" />
+      {/* Har mahina — kis mahine me kis din se shuru kiya */}
+      {months.length > 0 && (
+        <div>
+          <SectionTitle>{t('home.months')}</SectionTitle>
+          <div className="space-y-2">
+            {months.map((m) => (
+              <button
+                key={m.month}
+                onClick={() => openDay(m.firstDate)}
+                className="card flex w-full items-center gap-3 p-3 text-left active:bg-card-2"
+              >
+                <div className="shrink-0 rounded-xl bg-card-2 p-2">
+                  <Flag size={16} className="text-brand" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-extrabold text-ink">{fmtMonth(m.month)}</p>
+                  <p className="text-xs text-ink-2">
+                    {t('home.startedLabel')} {fmtDate(m.firstDate)}
+                  </p>
+                  <p className="text-xs text-ink-3">
+                    {m.days} {m.days === 1 ? t('home.dayWord') : t('home.dayWords')}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-extrabold tabular-nums text-brand">{m.liters.toFixed(1)} L</p>
+                  {hasRate ? <p className="text-xs tabular-nums text-good">₹{m.paisa.toFixed(0)}</p> : null}
+                </div>
+                <ChevronRight size={16} className="shrink-0 text-ink-3" />
+              </button>
+            ))}
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-ink-2">{t('home.startedOn')}</p>
-            <p className="text-sm font-extrabold text-brand">{fmtMonth(monthStr(firstDate))}</p>
-            <p className="text-base font-extrabold text-ink">{fmtDate(firstDate)}</p>
-            <p className="text-xs text-ink-3">
-              {dayCount} {t('home.daysWord')}
-            </p>
-          </div>
-          <ChevronRight size={18} className="shrink-0 text-ink-3" />
-        </button>
+        </div>
       )}
     </div>
   )
