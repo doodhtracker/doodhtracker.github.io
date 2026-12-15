@@ -42,7 +42,6 @@ export default function EntryTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jumpDate, jumpEditId])
 
-  const knownAnimals = [...new Set(entries.map((e) => e.animalName).filter(Boolean))] as string[]
 
   function resetFields() {
     setLiters('')
@@ -155,31 +154,6 @@ export default function EntryTab() {
             />
           </Field>
 
-          <Field label={t('entry.animalName')}>
-            <TextInput
-              type="text"
-              value={animalName}
-              onChange={(e) => setAnimalName(e.target.value)}
-              placeholder={t('entry.animalNamePh')}
-            />
-            {knownAnimals.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {knownAnimals.slice(0, 8).map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setAnimalName(name)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
-                      animalName === name ? 'border-brand bg-brand text-brand-ink' : 'border-line-2 bg-card-2 text-ink-2'
-                    }`}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </Field>
-
           <Field label={t('entry.liters')}>
             <TextInput
               type="number"
@@ -190,8 +164,8 @@ export default function EntryTab() {
               onChange={(e) => setLiters(e.target.value)}
               placeholder={t('entry.litersPh')}
             />
-            <div className="mt-2 grid grid-cols-6 gap-1.5">
-              {[0.5, 1, 1.5, 2, 2.5, 3].map((v) => (
+            <div className="mt-2 grid grid-cols-5 gap-1.5">
+              {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((v) => (
                 <button
                   key={v}
                   type="button"
