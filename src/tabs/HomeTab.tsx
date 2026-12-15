@@ -1,5 +1,5 @@
 import { useStore, useEntries, useRates, todayStr, dayTotal, sessionTotal, fmtDate, fmtMonth, monthStr, monthTotal, monthPaisa, last7Days, entryAmount } from '../store'
-import { Sunrise, Sunset, Plus, TrendingUp, Trash2, Wallet, Pencil, CalendarDays, ChevronRight } from 'lucide-react'
+import { Sunrise, Sunset, Plus, TrendingUp, Trash2, Wallet, Pencil, CalendarDays, ChevronRight, Flag } from 'lucide-react'
 import { useT } from '../i18n'
 import { Card, SectionTitle, Row, Btn, EmptyState } from '../components/ui'
 
@@ -35,6 +35,11 @@ export default function HomeTab() {
       const paisa = dayEntries.reduce((sum, e) => sum + entryAmount(e, rates), 0)
       return { date: d, liters, paisa, count: dayEntries.length }
     })
+
+  // Hisaab kis din se shuru hua — sabse purani entry ka din
+  const allDates = [...new Set(entries.map((e) => e.date))].sort()
+  const firstDate = allDates[0] || null
+  const dayCount = allDates.length
 
   return (
     <div className="space-y-4">
@@ -187,6 +192,27 @@ export default function HomeTab() {
         )}
         <p className="mt-2 px-1 text-xs text-ink-3">{t('home.pastDaysHint')}</p>
       </div>
+
+      {/* Hisaab kis din se shuru hua */}
+      {firstDate && (
+        <button
+          onClick={() => openDay(firstDate)}
+          className="card flex w-full items-center gap-3 p-4 text-left active:bg-card-2"
+        >
+          <div className="rounded-xl bg-card-2 p-2">
+            <Flag size={18} className="text-brand" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-ink-2">{t('home.startedOn')}</p>
+            <p className="text-sm font-extrabold text-brand">{fmtMonth(monthStr(firstDate))}</p>
+            <p className="text-base font-extrabold text-ink">{fmtDate(firstDate)}</p>
+            <p className="text-xs text-ink-3">
+              {dayCount} {t('home.daysWord')}
+            </p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-ink-3" />
+        </button>
+      )}
     </div>
   )
 }
