@@ -5,6 +5,13 @@ import type { AnimalType, MilkEntry } from '../types'
 import { useT } from '../i18n'
 import { Card, Field, TextInput, Segmented, Btn, SectionTitle, Row, EmptyState } from '../components/ui'
 
+// Litre ke jaldi-chunne wale buttons — 0.25 se 20 tak, point wale bhi
+const litreKeys: number[] = (() => {
+  const out: number[] = []
+  for (let v = 0.5; v <= 20; v += 0.5) out.push(Number(v.toFixed(1)))
+  return out
+})()
+
 export default function EntryTab() {
   const addEntry = useStore((s) => s.addEntry)
   const removeEntry = useStore((s) => s.removeEntry)
@@ -165,7 +172,7 @@ export default function EntryTab() {
               placeholder={t('entry.litersPh')}
             />
             <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
-              {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((v) => (
+              {litreKeys.map((v) => (
                 <button
                   key={v}
                   type="button"
