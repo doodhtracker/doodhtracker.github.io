@@ -164,13 +164,13 @@ export default function EntryTab() {
               onChange={(e) => setLiters(e.target.value)}
               placeholder={t('entry.litersPh')}
             />
-            <div className="mt-2 grid grid-cols-5 gap-1.5">
+            <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
               {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((v) => (
                 <button
                   key={v}
                   type="button"
                   onClick={() => setLiters(String(v))}
-                  className={`min-h-[44px] rounded-xl border text-sm font-bold tabular-nums ${
+                  className={`min-h-[44px] min-w-[58px] shrink-0 rounded-xl border text-sm font-bold tabular-nums ${
                     liters === String(v) ? 'border-brand bg-brand text-brand-ink' : 'border-line-2 bg-card-2 text-ink-2'
                   }`}
                 >
