@@ -192,12 +192,13 @@ export default function StatsTab() {
   function handlePDF() {
     const byDate = new Map<string, { m: number; e: number; l: number; p: number }>()
     filtered.forEach((x) => {
-      const rate = x.animalType === 'gaay' ? rates.gaay : rates.bhains
       const row = byDate.get(x.date) || { m: 0, e: 0, l: 0, p: 0 }
       if (x.session === 'morning') row.m += x.liters
       else row.e += x.liters
       row.l += x.liters
-      row.p += x.liters * rate
+      // FAT wali entry ka paisa bhi sahi — pehle sirf litre x rate lagta tha,
+      // jisse din ke row ka jod total se match nahi karta tha
+      row.p += entryAmount(x, rates)
       byDate.set(x.date, row)
     })
     const dates = [...byDate.keys()].sort()
@@ -206,7 +207,7 @@ export default function StatsTab() {
       ? dates
           .map((d) => {
             const r = byDate.get(d)!
-            return `<tr><td>${fmtDate(d)}</td><td>${r.m.toFixed(1)}</td><td>${r.e.toFixed(1)}</td><td>${r.l.toFixed(1)}</td><td>${showMoney ? '₹' + r.p.toFixed(0) : '-'}</td></tr>`
+            return `<tr><td>${fmtDate(d)}</td><td>${r.m.toFixed(1)}</td><td>${r.e.toFixed(1)}</td><td>${r.l.toFixed(1)}</td><td>${showMoney ? '₹' + r.p.toFixed(2) : '-'}</td></tr>`
           })
           .join('')
       : `<tr><td colspan="5" style="text-align:center">${esc(t('stats.noData'))}</td></tr>`
@@ -218,7 +219,7 @@ export default function StatsTab() {
     <tbody>${animals
       .map(
         (a) =>
-          `<tr><td>${esc(a.name)}</td><td>${a.entries}</td><td>${a.totalLiters.toFixed(1)}</td>${showMoney ? `<td>₹${(a.totalAmount || 0).toFixed(0)}</td>` : ''}</tr>`,
+          `<tr><td>${esc(a.name)}</td><td>${a.entries}</td><td>${a.totalLiters.toFixed(1)}</td>${showMoney ? `<td>₹${(a.totalAmount || 0).toFixed(2)}</td>` : ''}</tr>`,
       )
       .join('')}</tbody>
   </table>`
@@ -246,11 +247,11 @@ export default function StatsTab() {
   <div>
     <div class="box"><div class="lbl">${esc(t('stats.totalMilk'))}</div><div class="val">${grandTotal.toFixed(1)} L</div></div>
     <div class="box"><div class="lbl">${esc(t('stats.totalEntries'))}</div><div class="val">${filtered.length}</div></div>
-    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.totalMoney'))}</div><div class="val">₹${totalPaisa.toFixed(0)}</div></div>` : ''}
-    ${showMoney && dedTotal > 0 ? `<div class="box"><div class="lbl">${esc(t('stats.deductions'))}</div><div class="val">-₹${dedTotal.toFixed(0)}</div></div>` : ''}
-    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.netPayable'))}</div><div class="val">₹${netPayable.toFixed(0)}</div></div>` : ''}
-    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.gaay'))} (${gaayTotal.toFixed(1)} L)</div><div class="val">₹${gaayPaisa.toFixed(0)}</div></div>` : ''}
-    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.bhains'))} (${bhainsTotal.toFixed(1)} L)</div><div class="val">₹${bhainsPaisa.toFixed(0)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.totalMoney'))}</div><div class="val">₹${totalPaisa.toFixed(2)}</div></div>` : ''}
+    ${showMoney && dedTotal > 0 ? `<div class="box"><div class="lbl">${esc(t('stats.deductions'))}</div><div class="val">-₹${dedTotal.toFixed(2)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('stats.netPayable'))}</div><div class="val">₹${netPayable.toFixed(2)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.gaay'))} (${gaayTotal.toFixed(1)} L)</div><div class="val">₹${gaayPaisa.toFixed(2)}</div></div>` : ''}
+    ${showMoney ? `<div class="box"><div class="lbl">${esc(t('common.bhains'))} (${bhainsTotal.toFixed(1)} L)</div><div class="val">₹${bhainsPaisa.toFixed(2)}</div></div>` : ''}
   </div>
 
   <h2>${esc(t('pdf.dayWise'))}</h2>
@@ -268,7 +269,7 @@ export default function StatsTab() {
       <td>${dates.reduce((a, d) => a + byDate.get(d)!.m, 0).toFixed(1)}</td>
       <td>${dates.reduce((a, d) => a + byDate.get(d)!.e, 0).toFixed(1)}</td>
       <td>${grandTotal.toFixed(1)}</td>
-      ${showMoney ? `<td>₹${totalPaisa.toFixed(0)}</td>` : ''}
+      ${showMoney ? `<td>₹${totalPaisa.toFixed(2)}</td>` : ''}
     </tr></tfoot>
   </table>
 
@@ -281,11 +282,11 @@ export default function StatsTab() {
       ${filteredDeductions
         .map(
           (d) =>
-            `<tr><td>${fmtDate(d.date)}</td><td>${esc(d.kind === 'advance' ? t('set.dedAdvance') : d.kind === 'aahar' ? t('set.dedAahar') : t('set.dedOther'))}</td><td>${esc(d.note || '-')}</td><td>₹${d.amount.toFixed(0)}</td></tr>`,
+            `<tr><td>${fmtDate(d.date)}</td><td>${esc(d.kind === 'advance' ? t('set.dedAdvance') : d.kind === 'aahar' ? t('set.dedAahar') : t('set.dedOther'))}</td><td>${esc(d.note || '-')}</td><td>₹${d.amount.toFixed(2)}</td></tr>`,
         )
         .join('')}
     </tbody>
-    <tfoot><tr><td colspan="3">${esc(t('set.dedTotal'))}</td><td>₹${dedTotal.toFixed(0)}</td></tr></tfoot>
+    <tfoot><tr><td colspan="3">${esc(t('set.dedTotal'))}</td><td>₹${dedTotal.toFixed(2)}</td></tr></tfoot>
   </table>`
       : ''
   }
@@ -398,19 +399,19 @@ export default function StatsTab() {
           <div className="card-2 p-3 text-center">
             <p className="text-xs font-bold text-ink-2">{t('common.gaay')}</p>
             <p className="text-xl font-extrabold tabular-nums text-brand">{gaayTotal.toFixed(1)} L</p>
-            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{gaayPaisa.toFixed(0)}</p>}
+            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{gaayPaisa.toFixed(2)}</p>}
             <p className="mt-0.5 text-xs text-ink-3">{gaayShare.toFixed(0)}%</p>
           </div>
           <div className="card-2 p-3 text-center">
             <p className="text-xs font-bold text-ink-2">{t('common.bhains')}</p>
             <p className="text-xl font-extrabold tabular-nums text-cool">{bhainsTotal.toFixed(1)} L</p>
-            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{bhainsPaisa.toFixed(0)}</p>}
+            {showMoney && <p className="text-sm font-extrabold tabular-nums text-good">₹{bhainsPaisa.toFixed(2)}</p>}
             <p className="mt-0.5 text-xs text-ink-3">{bhainsShare.toFixed(0)}%</p>
           </div>
         </div>
         {showMoney && (
           <p className="mt-2 text-center text-xs text-ink-3">
-            {t('stats.bothTotal')}: ₹{(gaayPaisa + bhainsPaisa).toFixed(0)}
+            {t('stats.bothTotal')}: ₹{(gaayPaisa + bhainsPaisa).toFixed(2)}
           </p>
         )}
       </Card>
